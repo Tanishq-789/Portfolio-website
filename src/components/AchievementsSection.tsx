@@ -1,16 +1,16 @@
 import React from 'react';
 import { motion } from 'framer-motion';
 import { Trophy, Medal, Award, ExternalLink, Code, GraduationCap, Star } from 'lucide-react';
-
+import ElectricBorder from './ui/ElectricBorder';
 const AchievementsSection: React.FC = () => {
   const achievements = [
     {
       title: "LeetCode Scoring",
-      description: "Consistently solved over 800 problems in one year, reaching a peak rating of 1868 — demonstrating strong problem-solving skills and coding consistency.",
+      description: "Consistently solved over 1000+ problems in one year, reaching a peak rating of 1868 — demonstrating strong problem-solving skills and coding consistency.",
       icon: Code,
       gradient: "from-orange-500 to-red-600",
       bgGradient: "from-orange-500/10 to-red-600/10",
-      stats: "1868 Rating • 800+ Problems",
+      stats: "1868 Rating • 1000+ Problems",
       link: "https://leetcode.com/u/Tanishq7-77/",
       type: "competitive"
     },
@@ -100,6 +100,7 @@ const AchievementsSection: React.FC = () => {
           
           <div className="grid md:grid-cols-2 lg:grid-cols-2 gap-6">
             {achievements.map((achievement, index) => (
+              
               <motion.div
                 key={achievement.title}
                 initial={{ opacity: 0, y: 50, rotateX: 10 }}

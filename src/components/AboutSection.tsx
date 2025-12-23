@@ -6,7 +6,7 @@ const AboutSection: React.FC = () => {
   const stats = [
     { label: 'CGPA', value: '9.08', icon: Award },
     { label: 'LeetCode Problems Solved', value: '800+', icon: Award },
-    { label: 'SSoC | GSSoC', value: 'Contributor', icon: Calendar },
+    { label: 'SSoC | GSSoC | Hacktoberfest', value: 'Contributor', icon: Calendar },
     { label: 'Leetcode Rating', value: '1868', icon: Award },
   ];
 
