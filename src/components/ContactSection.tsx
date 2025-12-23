@@ -59,15 +59,25 @@ const ContactSection: React.FC = () => {
   const handleSubmit = async (e: React.FormEvent) => {
   e.preventDefault();
   setIsSubmitting(true);
+const FORMSPREE_ID = import.meta.env.VITE_FORMSPREE_ID;
+
+  if (!FORMSPREE_ID) {
+    alert("Form service not configured");
+    setIsSubmitting(false);
+    return;
+  }
 
   try {
-    const response = await fetch("https://formspree.io/f/mgvynleq", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify(formData),
-    });
+    const response = await fetch(
+      `https://formspree.io/f/${FORMSPREE_ID}`,
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(formData),
+      }
+    );
 
     if (response.ok) {
       setSubmitted(true);
@@ -83,6 +93,7 @@ const ContactSection: React.FC = () => {
   setIsSubmitting(false);
   setTimeout(() => setSubmitted(false), 5000);
 };
+
 
 
   return (
