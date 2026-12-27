@@ -1,374 +1,243 @@
 import React, { useState } from 'react';
-import { motion } from 'framer-motion';
-import { 
-  Mail, 
-  Phone, 
-  MapPin, 
-  Linkedin, 
-  Send, 
-  MessageCircle,
-  Clock,
-  Globe,
-  CheckCircle,
-  ArrowRight
-} from 'lucide-react';
+import { motion } from 'motion/react';
+import { Mail, MapPin, Linkedin, Send, MessageCircle, CheckCircle, ArrowRight, AlertCircle } from 'lucide-react';
+import Card from './ui/Card';
+import ProfileCard from './ui/ProfileCard';
+import { useTheme } from '@/context/ThemeContext';
+import Reveal from './ui/Reveal';
+import SectionHeading from './ui/SectionHeading';
+
+const contactInfo = [
+  {
+    icon: Mail,
+    label: 'Email',
+    value: 'tanishqshinde295@gmail.com',
+    href: 'mailto:tanishqshinde295@gmail.com',
+    description: 'Drop me a line anytime',
+  },
+  {
+    icon: MapPin,
+    label: 'Location',
+    value: 'Pune, Maharashtra',
+    description: 'India · Remote-ready',
+  },
+  {
+    icon: Linkedin,
+    label: 'LinkedIn',
+    value: 'Connect with me',
+    href: 'https://www.linkedin.com/in/tanishq-shinde977',
+    description: 'Professional network',
+  },
+];
+
+const emailHref = contactInfo.find((c) => c.label === 'Email')?.href ?? '';
+
+const iconTile = 'flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-accent/10 text-accent';
+const surface =
+  'rounded-2xl border border-zinc-200 bg-white dark:border-zinc-800 dark:bg-zinc-900/60';
+const inputClass =
+  'w-full rounded-xl border border-zinc-300 bg-white px-4 py-3 text-zinc-900 placeholder-zinc-500 transition-colors focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/30 dark:border-zinc-700 dark:bg-zinc-900 dark:text-white dark:placeholder-zinc-500';
+const labelClass = 'mb-2 block text-sm font-medium text-zinc-900 dark:text-white';
 
 const ContactSection: React.FC = () => {
-  const [formData, setFormData] = useState({
-    name: '',
-    email: '',
-    subject: '',
-    message: ''
-  });
+  const { theme } = useTheme();
+  const [formData, setFormData] = useState({ name: '', email: '', subject: '', message: '' });
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(false);
-
-  const contactInfo = [
-    {
-      icon: Mail,
-      label: 'Email',
-      value: 'tanishqshinde295@gmail.com',
-      href: 'mailto:tanishqshinde777@gmail.com',
-      gradient: 'from-blue-500 to-blue-600',
-      description: 'Drop me a line anytime'
-    },
-    {
-      icon: MapPin,
-      label: 'Location',
-      value: 'Pune, Maharashtra',
-      gradient: 'from-purple-500 to-purple-600',
-      description: 'Mohan Nagar, Dhankawadi'
-    },
-    {
-      icon: Linkedin,
-      label: 'LinkedIn',
-      value: 'Connect with me',
-      href: 'https://www.linkedin.com/in/tanishq-shinde977',
-      gradient: 'from-blue-600 to-blue-700',
-      description: 'Professional network'
-    }
-  ];
+  const [error, setError] = useState<string | null>(null);
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
-    setFormData({
-      ...formData,
-      [e.target.name]: e.target.value
-    });
+    setFormData({ ...formData, [e.target.name]: e.target.value });
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
-  e.preventDefault();
-  setIsSubmitting(true);
-const FORMSPREE_ID = import.meta.env.VITE_FORMSPREE_ID;
+    e.preventDefault();
+    setError(null);
+    setIsSubmitting(true);
+    const FORMSPREE_ID = import.meta.env.VITE_FORMSPREE_ID;
 
-  if (!FORMSPREE_ID) {
-    alert("Form service not configured");
-    setIsSubmitting(false);
-    return;
-  }
-
-  try {
-    const response = await fetch(
-      `https://formspree.io/f/${FORMSPREE_ID}`,
-      {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify(formData),
-      }
-    );
-
-    if (response.ok) {
-      setSubmitted(true);
-      setFormData({ name: '', email: '', subject: '', message: '' });
-    } else {
-      alert("Something went wrong. Please try again.");
+    if (!FORMSPREE_ID) {
+      setError('Form service not configured');
+      setIsSubmitting(false);
+      return;
     }
-  } catch (error) {
-    console.error("Error:", error);
-    alert("Something went wrong.");
-  }
 
-  setIsSubmitting(false);
-  setTimeout(() => setSubmitted(false), 5000);
-};
+    try {
+      const response = await fetch(`https://formspree.io/f/${FORMSPREE_ID}`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(formData),
+      });
 
+      if (response.ok) {
+        setSubmitted(true);
+        setFormData({ name: '', email: '', subject: '', message: '' });
+        setTimeout(() => setSubmitted(false), 5000);
+      } else {
+        setError('Something went wrong. Please try again.');
+      }
+    } catch (err) {
+      console.error('Error:', err);
+      setError('Something went wrong.');
+    }
 
+    setIsSubmitting(false);
+  };
 
   return (
-    <section id="contact" className="py-20 relative overflow-hidden">
-      <div className="absolute inset-0 bg-gradient-to-b from-gray-50 to-white dark:from-gray-800 dark:to-gray-900" />
-      
-      {/* Decorative Elements */}
-      <div className="absolute inset-0">
-        <motion.div
-          animate={{
-            y: [0, -20, 0],
-            rotate: [0, 5, 0],
-          }}
-          transition={{
-            duration: 8,
-            repeat: Infinity,
-            ease: "easeInOut"
-          }}
-          className="absolute top-20 right-10 w-16 h-16 bg-gradient-to-br from-blue-500/10 to-purple-500/10 rounded-2xl backdrop-blur-sm"
+    <section id="contact" className="py-24 md:py-32">
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+        <SectionHeading
+          index="06"
+          eyebrow="Contact"
+          title="Let's Connect"
+          description="Ready to collaborate on your next project? Let's discuss how we can work together to bring your ideas to life."
         />
-        <motion.div
-          animate={{
-            y: [0, 15, 0],
-            rotate: [0, -3, 0],
-          }}
-          transition={{
-            duration: 6,
-            repeat: Infinity,
-            ease: "easeInOut",
-            delay: 1
-          }}
-          className="absolute bottom-40 left-10 w-12 h-12 bg-gradient-to-br from-green-500/10 to-blue-500/10 rounded-xl backdrop-blur-sm"
-        />
-      </div>
 
-      <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <motion.div
-          initial={{ opacity: 0, y: 30 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.8 }}
-          className="text-center mb-16"
-        >
-          <h2 className="text-4xl sm:text-5xl font-bold text-gray-900 dark:text-white mb-4">
-            Let's <span className="bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent">Connect</span>
-          </h2>
-          <p className="text-xl text-gray-600 dark:text-gray-400 max-w-3xl mx-auto">
-            Ready to collaborate on your next project? Let's discuss how we can work together to bring your ideas to life.
-          </p>
-        </motion.div>
+        <div className="grid gap-10 lg:grid-cols-12 lg:gap-12">
+          {/* Profile card + contact details */}
+          <Reveal className="space-y-6 lg:col-span-5">
+            <ProfileCard
+              theme={theme}
+              avatarUrl="/profile.jpeg"
+              miniAvatarUrl="/logo.webp"
+              name="Tanishq Shinde"
+              title="Associate Data Engineer · CertifyOS"
+              handle="Tanishq-789"
+              status="Replies within 24h"
+              statusColor="#10b981"
+              contactText="Email me"
+              onContactClick={() => {
+                window.location.href = emailHref;
+              }}
+              intro={false}
+              className="mx-auto lg:mx-0"
+            />
 
-        <div className="grid lg:grid-cols-2 gap-12">
-          {/* Contact Information */}
-          <motion.div
-            initial={{ opacity: 0, x: -50 }}
-            whileInView={{ opacity: 1, x: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.8 }}
-            className="space-y-8"
-          >
+            <ul className={`mx-auto max-w-[340px] divide-y divide-zinc-200 overflow-hidden lg:mx-0 lg:max-w-none dark:divide-zinc-800 ${surface}`}>
+              {contactInfo.map((item) => {
+                const body = (
+                  <>
+                    <div className={iconTile}>
+                      <item.icon className="h-5 w-5" aria-hidden="true" />
+                    </div>
+                    <div className="min-w-0 flex-1">
+                      <p className="text-xs font-medium uppercase tracking-wider text-zinc-500">{item.label}</p>
+                      {/* zero-width space after '@' lets long emails wrap there instead of mid-word */}
+                      <p className="font-medium text-zinc-900 dark:text-zinc-100">{item.value.replace('@', '@\u200b')}</p>
+                      <p className="text-sm text-zinc-500">{item.description}</p>
+                    </div>
+                  </>
+                );
+                return (
+                  <li key={item.label}>
+                    {item.href ? (
+                      <a
+                        href={item.href}
+                        target={item.href.startsWith('http') ? '_blank' : undefined}
+                        rel={item.href.startsWith('http') ? 'noopener noreferrer' : undefined}
+                        className="group flex items-center gap-4 p-4 transition-colors hover:bg-zinc-50 dark:hover:bg-zinc-900"
+                      >
+                        {body}
+                        <ArrowRight
+                          className="h-5 w-5 text-zinc-400 transition-all group-hover:translate-x-1 group-hover:text-accent"
+                          aria-hidden="true"
+                        />
+                      </a>
+                    ) : (
+                      <div className="flex items-center gap-4 p-4">{body}</div>
+                    )}
+                  </li>
+                );
+              })}
+            </ul>
+          </Reveal>
+
+          {/* Intro + form */}
+          <Reveal delay={0.08} className="space-y-6 lg:col-span-7">
             <div>
-              <h3 className="text-2xl font-bold text-gray-900 dark:text-white mb-6">
-                Get In Touch
-              </h3>
-              <p className="text-gray-600 dark:text-gray-400 leading-relaxed mb-8">
-                I'm always open to discussing new opportunities, innovative projects, and potential collaborations. 
+              <h3 className="mb-3 text-2xl font-bold text-zinc-900 dark:text-white">Get In Touch</h3>
+              <p className="leading-relaxed text-zinc-600 dark:text-zinc-400">
+                I'm always open to discussing new opportunities, innovative projects, and potential collaborations.
                 Whether you have a project in mind or just want to connect, I'd love to hear from you.
               </p>
             </div>
-
-            <div className="space-y-6">
-              {contactInfo.map((item, index) => (
-                <motion.div
-                  key={item.label}
-                  initial={{ opacity: 0, y: 20 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true }}
-                  transition={{ duration: 0.5, delay: index * 0.1 }}
-                  whileHover={{ scale: 1.02, x: 5 }}
-                  className="group relative"
-                >
-                  {item.href ? (
-                    <a
-                      href={item.href}
-                      target={item.href.startsWith('http') ? '_blank' : undefined}
-                      rel={item.href.startsWith('http') ? 'noopener noreferrer' : undefined}
-                      className="flex items-center space-x-4 p-4 bg-white/80 dark:bg-gray-800/80 backdrop-blur-xl rounded-2xl border border-white/20 dark:border-gray-700/30 shadow-lg hover:shadow-xl transition-all duration-300"
-                    >
-                      <div className={`w-12 h-12 bg-gradient-to-br ${item.gradient} rounded-xl flex items-center justify-center group-hover:scale-110 transition-transform duration-300`}>
-                        <item.icon className="w-6 h-6 text-white" />
-                      </div>
-                      <div className="flex-1">
-                        <h4 className="text-lg font-semibold text-gray-900 dark:text-white">
-                          {item.label}
-                        </h4>
-                        <p className="text-gray-600 dark:text-gray-400 font-medium">
-                          {item.value}
-                        </p>
-                        <p className="text-sm text-gray-500 dark:text-gray-500">
-                          {item.description}
-                        </p>
-                      </div>
-                      <ArrowRight className="w-5 h-5 text-gray-400 group-hover:text-blue-600 dark:group-hover:text-blue-400 group-hover:translate-x-1 transition-all duration-200" />
-                    </a>
-                  ) : (
-                    <div className="flex items-center space-x-4 p-4 bg-white/80 dark:bg-gray-800/80 backdrop-blur-xl rounded-2xl border border-white/20 dark:border-gray-700/30 shadow-lg">
-                      <div className={`w-12 h-12 bg-gradient-to-br ${item.gradient} rounded-xl flex items-center justify-center`}>
-                        <item.icon className="w-6 h-6 text-white" />
-                      </div>
-                      <div className="flex-1">
-                        <h4 className="text-lg font-semibold text-gray-900 dark:text-white">
-                          {item.label}
-                        </h4>
-                        <p className="text-gray-600 dark:text-gray-400 font-medium">
-                          {item.value}
-                        </p>
-                        <p className="text-sm text-gray-500 dark:text-gray-500">
-                          {item.description}
-                        </p>
-                      </div>
-                    </div>
-                  )}
-                </motion.div>
-              ))}
-            </div>
-
-            {/* Quick Stats */}
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ duration: 0.8, delay: 0.5 }}
-              className="grid grid-cols-2 gap-4 pt-8"
-            >
-              <div className="text-center p-4 bg-white/80 dark:bg-gray-800/80 backdrop-blur-xl rounded-xl border border-white/20 dark:border-gray-700/30">
-                <Clock className="w-8 h-8 text-blue-600 mx-auto mb-2" />
-                <div className="text-2xl font-bold text-gray-900 dark:text-white">24h</div>
-                <div className="text-sm text-gray-600 dark:text-gray-400">Response Time</div>
-              </div>
-              <div className="text-center p-4 bg-white/80 dark:bg-gray-800/80 backdrop-blur-xl rounded-xl border border-white/20 dark:border-gray-700/30">
-                <Globe className="w-8 h-8 text-green-600 mx-auto mb-2" />
-                <div className="text-2xl font-bold text-gray-900 dark:text-white">Remote</div>
-                <div className="text-sm text-gray-600 dark:text-gray-400">Work Ready</div>
-              </div>
-            </motion.div>
-          </motion.div>
-
-          {/* Contact Form */}
-          <motion.div
-            initial={{ opacity: 0, x: 50 }}
-            whileInView={{ opacity: 1, x: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.8, delay: 0.2 }}
-            className="relative"
-          >
-            <div className="bg-white/80 dark:bg-gray-800/80 backdrop-blur-xl rounded-3xl p-8 shadow-2xl border border-white/20 dark:border-gray-700/30">
-              <div className="flex items-center space-x-3 mb-6">
-                <div className="w-10 h-10 bg-gradient-to-br from-blue-500 to-purple-600 rounded-xl flex items-center justify-center">
-                  <MessageCircle className="w-5 h-5 text-white" />
+            <Card>
+              <div className="mb-6 flex items-center gap-3">
+                <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-accent/10 text-accent">
+                  <MessageCircle className="h-5 w-5" aria-hidden="true" />
                 </div>
-                <h3 className="text-2xl font-bold text-gray-900 dark:text-white">
-                  Send Message
-                </h3>
+                <h3 className="text-2xl font-bold text-zinc-900 dark:text-white">Send Message</h3>
               </div>
 
-              {submitted ? (
-                <motion.div
-                  initial={{ opacity: 0, scale: 0.9 }}
-                  animate={{ opacity: 1, scale: 1 }}
-                  className="text-center py-12"
-                >
-                  <div className="w-16 h-16 bg-green-100 dark:bg-green-900/30 rounded-full flex items-center justify-center mx-auto mb-4">
-                    <CheckCircle className="w-8 h-8 text-green-600 dark:text-green-400" />
-                  </div>
-                  <h4 className="text-xl font-semibold text-gray-900 dark:text-white mb-2">
-                    Message Sent Successfully!
-                  </h4>
-                  <p className="text-gray-600 dark:text-gray-400">
-                    Thank you for reaching out. I'll get back to you within 24 hours.
-                  </p>
-                </motion.div>
-              ) : (
-                <form onSubmit={handleSubmit} className="space-y-6">
-                  <div className="grid sm:grid-cols-2 gap-6">
-                    <div>
-                      <label htmlFor="name" className="block text-sm font-medium text-gray-900 dark:text-white mb-2">
-                        Full Name
-                      </label>
-                      <input
-                        type="text"
-                        id="name"
-                        name="name"
-                        value={formData.name}
-                        onChange={handleInputChange}
-                        required
-                        className="w-full px-4 py-3 bg-white/50 dark:bg-gray-700/50 border border-gray-300 dark:border-gray-600 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200 text-gray-900 dark:text-white placeholder-gray-500 dark:placeholder-gray-400"
-                        placeholder="Your Name"
-                      />
+              <div aria-live="polite">
+                {submitted ? (
+                  <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="py-12 text-center">
+                    <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-emerald-100 dark:bg-emerald-900/30">
+                      <CheckCircle className="h-8 w-8 text-emerald-600 dark:text-emerald-400" aria-hidden="true" />
                     </div>
-                    <div>
-                      <label htmlFor="email" className="block text-sm font-medium text-gray-900 dark:text-white mb-2">
-                        Email Address
-                      </label>
-                      <input
-                        type="email"
-                        id="email"
-                        name="email"
-                        value={formData.email}
-                        onChange={handleInputChange}
-                        required
-                        className="w-full px-4 py-3 bg-white/50 dark:bg-gray-700/50 border border-gray-300 dark:border-gray-600 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200 text-gray-900 dark:text-white placeholder-gray-500 dark:placeholder-gray-400"
-                        placeholder="your.email@example.com"
-                      />
+                    <h4 className="mb-2 text-xl font-semibold text-zinc-900 dark:text-white">Message Sent Successfully!</h4>
+                    <p className="text-zinc-600 dark:text-zinc-400">
+                      Thank you for reaching out. I'll get back to you within 24 hours.
+                    </p>
+                  </motion.div>
+                ) : (
+                  <form onSubmit={handleSubmit} className="space-y-6">
+                    <div className="grid gap-6 sm:grid-cols-2">
+                      <div>
+                        <label htmlFor="name" className={labelClass}>Full Name</label>
+                        <input type="text" id="name" name="name" autoComplete="name" value={formData.name}
+                          onChange={handleInputChange} required className={inputClass} placeholder="Your Name" />
+                      </div>
+                      <div>
+                        <label htmlFor="email" className={labelClass}>Email Address</label>
+                        <input type="email" id="email" name="email" autoComplete="email" value={formData.email}
+                          onChange={handleInputChange} required className={inputClass} placeholder="your.email@example.com" />
+                      </div>
                     </div>
-                  </div>
 
-                  <div>
-                    <label htmlFor="subject" className="block text-sm font-medium text-gray-900 dark:text-white mb-2">
-                      Subject
-                    </label>
-                    <input
-                      type="text"
-                      id="subject"
-                      name="subject"
-                      value={formData.subject}
-                      onChange={handleInputChange}
-                      required
-                      className="w-full px-4 py-3 bg-white/50 dark:bg-gray-700/50 border border-gray-300 dark:border-gray-600 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200 text-gray-900 dark:text-white placeholder-gray-500 dark:placeholder-gray-400"
-                      placeholder="What's this about?"
-                    />
-                  </div>
+                    <div>
+                      <label htmlFor="subject" className={labelClass}>Subject</label>
+                      <input type="text" id="subject" name="subject" value={formData.subject}
+                        onChange={handleInputChange} required className={inputClass} placeholder="What's this about?" />
+                    </div>
 
-                  <div>
-                    <label htmlFor="message" className="block text-sm font-medium text-gray-900 dark:text-white mb-2">
-                      Message
-                    </label>
-                    <textarea
-                      id="message"
-                      name="message"
-                      rows={6}
-                      value={formData.message}
-                      onChange={handleInputChange}
-                      required
-                      className="w-full px-4 py-3 bg-white/50 dark:bg-gray-700/50 border border-gray-300 dark:border-gray-600 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200 text-gray-900 dark:text-white placeholder-gray-500 dark:placeholder-gray-400 resize-none"
-                      placeholder="Tell me about your project or just say hello!"
-                    />
-                  </div>
+                    <div>
+                      <label htmlFor="message" className={labelClass}>Message</label>
+                      <textarea id="message" name="message" rows={6} value={formData.message}
+                        onChange={handleInputChange} required className={`${inputClass} resize-none`}
+                        placeholder="Tell me about your project or just say hello!" />
+                    </div>
 
-                  <motion.button
-                    type="submit"
-                    disabled={isSubmitting}
-                    whileHover={{ scale: 1.02, y: -2 }}
-                    whileTap={{ scale: 0.98 }}
-                    className="w-full flex items-center justify-center space-x-2 px-8 py-4 bg-gradient-to-r from-blue-600 to-purple-600 text-white font-semibold rounded-xl shadow-lg hover:shadow-xl transition-all duration-300 disabled:opacity-70 disabled:cursor-not-allowed"
-                  >
-                    {isSubmitting ? (
-                      <>
-                        <motion.div
-                          animate={{ rotate: 360 }}
-                          transition={{ duration: 1, repeat: Infinity, ease: "linear" }}
-                          className="w-5 h-5 border-2 border-white border-t-transparent rounded-full"
-                        />
-                        <span>Sending...</span>
-                      </>
-                    ) : (
-                      <>
-                        <Send className="w-5 h-5" />
-                        <span>Send Message</span>
-                      </>
+                    {error && (
+                      <p role="alert" className="flex items-center gap-2 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800 dark:border-red-900/60 dark:bg-red-950/40 dark:text-red-300">
+                        <AlertCircle className="h-4 w-4 shrink-0" aria-hidden="true" />
+                        {error}
+                      </p>
                     )}
-                  </motion.button>
-                </form>
-              )}
-            </div>
-          </motion.div>
+
+                    <button
+                      type="submit"
+                      disabled={isSubmitting}
+                      className="flex w-full items-center justify-center gap-2 rounded-xl bg-accent px-8 py-4 font-semibold text-accent-fg shadow-sm transition hover:-translate-y-0.5 hover:shadow-md disabled:cursor-not-allowed disabled:opacity-70 disabled:hover:translate-y-0"
+                    >
+                      {isSubmitting ? (
+                        <>
+                          <span className="h-5 w-5 animate-spin rounded-full border-2 border-current border-t-transparent" aria-hidden="true" />
+                          <span>Sending...</span>
+                        </>
+                      ) : (
+                        <>
+                          <Send className="h-5 w-5" aria-hidden="true" />
+                          <span>Send Message</span>
+                        </>
+                      )}
+                    </button>
+                  </form>
+                )}
+              </div>
+            </Card>
+          </Reveal>
         </div>
       </div>
     </section>
