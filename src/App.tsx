@@ -12,19 +12,22 @@ import AchievementsSection from './components/AchievementsSection';
 import ContactSection from './components/ContactSection';
 
 
-// Heavy WebGL effect: load separately, and only where it makes sense (mouse/trackpad, motion allowed).
+// Heavy WebGL effect: load separately, skip it when the user prefers reduced motion.
 const SplashCursor = lazy(() => import('./components/SplashCursor'));
 
 function App() {
   const reduceMotion = useReducedMotion();
-  const finePointer = useMediaQuery('(hover: hover) and (pointer: fine)');
+  // Touch devices get the effect too, with a lighter simulation to spare mobile GPUs.
+  const coarsePointer = useMediaQuery('(pointer: coarse)');
 
   return (
     <ThemeProvider>
       <MotionConfig reducedMotion="user">
-      {finePointer && !reduceMotion && (
+      {!reduceMotion && (
         <Suspense fallback={null}>
-          <SplashCursor />
+          <SplashCursor
+            {...(coarsePointer && { DYE_RESOLUTION: 512, PRESSURE_ITERATIONS: 10 })}
+          />
         </Suspense>
       )}
       <div className="min-h-screen bg-white dark:bg-zinc-950 transition-colors duration-300">

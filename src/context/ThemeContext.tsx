@@ -2,6 +2,9 @@ import React, { createContext, useContext, useEffect, useState } from 'react';
 
 type Theme = 'light' | 'dark';
 
+// Keep in sync with the inline script in index.html.
+const THEME_KEY = 'theme-preference';
+
 interface ThemeContextType {
   theme: Theme;
   toggleTheme: () => void;
@@ -18,22 +21,25 @@ export const useTheme = () => {
 };
 
 export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const [theme, setTheme] = useState<Theme>(() => {
-    if (typeof window !== 'undefined') {
-      return (localStorage.getItem('theme') as Theme) || 'dark';
-    }
-    return 'dark';
-  });
+  // Dark is the default. A saved preference exists only once the visitor taps the toggle
+  // (stored under a new key, so values auto-saved by the old version no longer apply).
+  const [theme, setTheme] = useState<Theme>(() =>
+    typeof window !== 'undefined' && localStorage.getItem(THEME_KEY) === 'light' ? 'light' : 'dark'
+  );
 
   useEffect(() => {
     const root = window.document.documentElement;
     root.classList.remove('light', 'dark');
     root.classList.add(theme);
-    localStorage.setItem('theme', theme);
+    root.style.colorScheme = theme;
   }, [theme]);
 
   const toggleTheme = () => {
-    setTheme(prevTheme => prevTheme === 'light' ? 'dark' : 'light');
+    setTheme(prevTheme => {
+      const next = prevTheme === 'light' ? 'dark' : 'light';
+      localStorage.setItem(THEME_KEY, next);
+      return next;
+    });
   };
 
   return (
