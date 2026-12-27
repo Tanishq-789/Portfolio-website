@@ -1,9 +1,19 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" class="dark" style="color-scheme: dark">
   <head>
     <meta charset="UTF-8" />
     <link rel="icon" type="image/png" href="/favicon.png" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="dark light" />
+    <!-- Apply the theme before first paint so dark visitors never see a light flash. -->
+    <script>
+      try {
+        if (localStorage.getItem('theme-preference') === 'light') {
+          document.documentElement.classList.replace('dark', 'light');
+          document.documentElement.style.colorScheme = 'light';
+        }
+      } catch (e) {}
+    </script>
     <title>Tanishq Shinde | AI-Powered Modern Portfolio</title>
 
     <!-- Google Font: Playfair Display -->

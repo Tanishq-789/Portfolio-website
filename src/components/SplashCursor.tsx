@@ -999,7 +999,7 @@ export default function SplashCursor({
       target: EventTarget,
       type: K,
       fn: (e: WindowEventMap[K]) => void,
-      opts?: boolean
+      opts?: boolean | AddEventListenerOptions
     ) => {
       target.addEventListener(type, fn as unknown as EventListener, opts);
       listeners.push([target, type, fn as unknown as EventListener]);
@@ -1472,7 +1472,7 @@ export default function SplashCursor({
       }
       document.body.removeEventListener("touchstart", handleFirstTouchStart);
     }
-    on(document.body, "touchstart", handleFirstTouchStart);
+    on(document.body, "touchstart", handleFirstTouchStart, { passive: true });
 
     on(window, 
       "touchstart",
@@ -1485,7 +1485,7 @@ export default function SplashCursor({
           updatePointerDownData(pointer, touches[i].identifier, posX, posY);
         }
       },
-      false
+      { passive: true }
     );
 
     on(window, 
@@ -1499,7 +1499,7 @@ export default function SplashCursor({
           updatePointerMoveData(pointer, posX, posY, pointer.color);
         }
       },
-      false
+      { passive: true }
     );
 
     on(window, "touchend", (e) => {
@@ -1508,7 +1508,7 @@ export default function SplashCursor({
       for (let i = 0; i < touches.length; i++) {
         updatePointerUpData(pointer);
       }
-    });
+    }, { passive: true });
 
     return () => {
       disposed = true;
