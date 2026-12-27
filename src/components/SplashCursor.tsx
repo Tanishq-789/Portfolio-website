@@ -1,5 +1,5 @@
 "use client";
-import React, { useEffect, useRef } from "react";
+import { useEffect, useRef } from "react";
 
 interface ColorRGB {
   r: number;
@@ -990,14 +990,31 @@ export default function SplashCursor({
     let lastUpdateTime = Date.now();
     let colorUpdateTimer = 0.0;
 
+    // Cleanup (added): cancel the loop and remove listeners on unmount, so StrictMode / remounts don't
+    // leave a second simulation running.
+    let rafId = 0;
+    let disposed = false;
+    const listeners: Array<[EventTarget, string, EventListener]> = [];
+    const on = <K extends keyof WindowEventMap>(
+      target: EventTarget,
+      type: K,
+      fn: (e: WindowEventMap[K]) => void,
+      opts?: boolean
+    ) => {
+      target.addEventListener(type, fn as unknown as EventListener, opts);
+      listeners.push([target, type, fn as unknown as EventListener]);
+    };
+
     function updateFrame() {
+      if (disposed) return;
+      cancelAnimationFrame(rafId);
       const dt = calcDeltaTime();
       if (resizeCanvas()) initFramebuffers();
       updateColors(dt);
       applyInputs();
       step(dt);
       render(null);
-      requestAnimationFrame(updateFrame);
+      rafId = requestAnimationFrame(updateFrame);
     }
 
     function calcDeltaTime() {
@@ -1417,7 +1434,7 @@ export default function SplashCursor({
       return ((value - min) % range) + min;
     }
 
-    window.addEventListener("mousedown", (e) => {
+    on(window, "mousedown", (e) => {
       const pointer = pointers[0];
       const posX = scaleByPixelRatio(e.clientX);
       const posY = scaleByPixelRatio(e.clientY);
@@ -1434,9 +1451,9 @@ export default function SplashCursor({
       updatePointerMoveData(pointer, posX, posY, color);
       document.body.removeEventListener("mousemove", handleFirstMouseMove);
     }
-    document.body.addEventListener("mousemove", handleFirstMouseMove);
+    on(document.body, "mousemove", handleFirstMouseMove);
 
-    window.addEventListener("mousemove", (e) => {
+    on(window, "mousemove", (e) => {
       const pointer = pointers[0];
       const posX = scaleByPixelRatio(e.clientX);
       const posY = scaleByPixelRatio(e.clientY);
@@ -1455,9 +1472,9 @@ export default function SplashCursor({
       }
       document.body.removeEventListener("touchstart", handleFirstTouchStart);
     }
-    document.body.addEventListener("touchstart", handleFirstTouchStart);
+    on(document.body, "touchstart", handleFirstTouchStart);
 
-    window.addEventListener(
+    on(window, 
       "touchstart",
       (e) => {
         const touches = e.targetTouches;
@@ -1471,7 +1488,7 @@ export default function SplashCursor({
       false
     );
 
-    window.addEventListener(
+    on(window, 
       "touchmove",
       (e) => {
         const touches = e.targetTouches;
@@ -1485,13 +1502,19 @@ export default function SplashCursor({
       false
     );
 
-    window.addEventListener("touchend", (e) => {
+    on(window, "touchend", (e) => {
       const touches = e.changedTouches;
       const pointer = pointers[0];
       for (let i = 0; i < touches.length; i++) {
         updatePointerUpData(pointer);
       }
     });
+
+    return () => {
+      disposed = true;
+      cancelAnimationFrame(rafId);
+      listeners.forEach(([target, type, fn]) => target.removeEventListener(type, fn));
+    };
   }, [
     SIM_RESOLUTION,
     DYE_RESOLUTION,

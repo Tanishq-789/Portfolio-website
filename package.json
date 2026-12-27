@@ -10,20 +10,14 @@
     "preview": "vite preview"
   },
   "dependencies": {
-    "@react-three/drei": "^9.56.4",
-    "@react-three/fiber": "^8.13.6",
-    "@readyplayerme/react-avatar-creator": "^0.5.0",
-    "@splinetool/react-spline": "^4.1.0",
     "clsx": "^2.1.1",
-    "framer-motion": "^10.16.16",
     "gsap": "^3.13.0",
     "lucide-react": "^0.344.0",
-    "motion": "^12.19.1",
+    "motion": "^12.43.0",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
-    "react-parallax-tilt": "^1.7.301",
-    "tailwind-merge": "^3.3.1",
-    "three": "^0.153.0"
+    "simple-icons": "^16.41.0",
+    "tailwind-merge": "^3.3.1"
   },
   "devDependencies": {
     "@eslint/js": "^9.9.1",

@@ -21,7 +21,7 @@ export default defineConfig({
       output: {
         manualChunks: {
           react: ['react', 'react-dom'],
-          framer: ['framer-motion'],
+          motion: ['motion/react'],
           lucide: ['lucide-react'],
         },
       },

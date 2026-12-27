@@ -1,6 +1,35 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
-html {
-  scroll-behavior: smooth;
+
+@layer base {
+  /* Accent: cyan-700 on light (AA on white), cyan-400 on dark */
+  :root {
+    --accent: 14 116 144;
+    --accent-fg: 255 255 255;
+  }
+  .dark {
+    --accent: 34 211 238;
+    --accent-fg: 9 9 11;
+  }
+
+  html {
+    scroll-behavior: smooth;
+  }
+
+  /* Keep anchored sections clear of the fixed 4rem nav */
+  section[id] {
+    scroll-margin-top: 4rem;
+  }
+
+  :focus-visible {
+    outline: 2px solid rgb(var(--accent));
+    outline-offset: 2px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+  }
 }
