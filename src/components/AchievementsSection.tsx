@@ -1,5 +1,5 @@
 import React from 'react';
-import { Trophy, Medal, Award, ExternalLink, Code, GraduationCap, Star, ScrollText, ArrowRight } from 'lucide-react';
+import { Trophy, Medal, Award, ExternalLink, Code, GraduationCap, Star, ScrollText, ArrowRight, BookOpen, FileText } from 'lucide-react';
 import Card from './ui/Card';
 import Reveal from './ui/Reveal';
 import SectionHeading from './ui/SectionHeading';
@@ -26,6 +26,16 @@ const tones = {
     badge: 'border-blue-200 bg-blue-50 text-blue-800 dark:border-blue-900/60 dark:bg-blue-950/40 dark:text-blue-300',
   },
   indigo: { spotlight: '#6366f1', icon: 'bg-indigo-500/10 text-indigo-700 dark:text-indigo-400', badge: '' },
+  violet: {
+    spotlight: '#8b5cf6',
+    icon: 'bg-violet-500/10 text-violet-700 dark:text-violet-400',
+    badge: 'border-violet-200 bg-violet-50 text-violet-800 dark:border-violet-900/60 dark:bg-violet-950/40 dark:text-violet-300',
+  },
+  rose: {
+    spotlight: '#f43f5e',
+    icon: 'bg-rose-500/10 text-rose-700 dark:text-rose-400',
+    badge: 'border-rose-200 bg-rose-50 text-rose-800 dark:border-rose-900/60 dark:bg-rose-950/40 dark:text-rose-300',
+  },
   cyan: { spotlight: '#06b6d4', icon: 'bg-cyan-500/10 text-cyan-700 dark:text-cyan-400', badge: '' },
 };
 
@@ -68,6 +78,45 @@ const achievements = [
   },
 ];
 
+const SELF = 'Tanishq Shinde';
+
+const publications = [
+  {
+    title: 'Coreference Resolution for Marathi: Addressing Linguistic Complexity with Hypergraph Method',
+    venue: '2025 IEEE Pune Section International Conference (PuneCon)',
+    detail: 'Track 9 · Foundations of Intelligent Systems',
+    authors: [SELF, 'Mansi Jangle', 'Misbah Bagwan', 'Dr. Sheetal Sonawane'],
+    summary:
+      'Works out when different words or pronouns in Marathi text refer to the same person or thing — hard for English-first models because word endings change heavily with grammar and pronouns are often dropped (pro-drop). Pairs grammar rules with a weighted hypergraph, IndicBERT embeddings, Stanza parsing and TF-IDF cross-sentence linking.',
+    highlights: [
+      '21.4% CoNLL F1 on real text (rule-based 6.9%, hypergraph-only 15.2%)',
+      'Released Marathi-Coref-Gold: 9,994 sentences, 12,963 coreference pairs',
+      '100% on easy and 67.3% on morphologically complex synthetic cases',
+    ],
+    tags: ['NLP', 'Hypergraphs', 'IndicBERT', 'Stanza', 'Low-resource languages'],
+    link: { label: 'IEEE Xplore', href: 'https://ieeexplore.ieee.org/document/11378239/' },
+    icon: FileText,
+    tone: tones.violet,
+  },
+  {
+    title: 'Intelligent Analysis of Legal Document using NLP',
+    venue: '2026 International Conference on Emerging Technologies and Future Innovations (ETFI)',
+    detail: 'February 2026 · DOI 10.1109/ETFI68128.2026.11484757',
+    authors: [SELF, 'Mansi Jangle', 'Nilakshi Sonawane', 'Vaishnavi Madavi'],
+    summary:
+      'Statutes, contracts and court rulings are growing fast and rely on dense legal wording; keyword extraction and rule-based summarisation miss legal context. Examines how NLP can speed up contract review, legal research, chatbots and predictive analysis.',
+    highlights: [
+      'Domain-adapted Legal-BERT, LegalPro-BERT and RoBERTa beat general models on entity recognition, clause extraction and multi-label classification',
+      'Summarisation shortens long files well but still struggles with complex legal arguments',
+      'Open gaps: data privacy, bias from historical records, scarce labelled legal data',
+    ],
+    tags: ['NLP', 'Legal-BERT', 'RoBERTa', 'Text classification', 'Summarisation'],
+    link: { label: 'DOI', href: 'https://doi.org/10.1109/ETFI68128.2026.11484757' },
+    icon: FileText,
+    tone: tones.rose,
+  },
+];
+
 const certifications = [
   {
     title: 'Machine Learning Specialization by Andrew Ng',
@@ -98,7 +147,7 @@ const AchievementsSection: React.FC = () => {
           index="05"
           eyebrow="Achievements"
           title="Achievements & Recognition"
-          description="Recognition of excellence in competitive programming, academic performance, and professional development"
+          description="Recognition of excellence in research, competitive programming, academic performance, and professional development"
         />
 
         {/* Achievements */}
@@ -136,6 +185,82 @@ const AchievementsSection: React.FC = () => {
                   >
                     {achievement.stats}
                   </span>
+                </Card>
+              </Reveal>
+            ))}
+          </div>
+        </div>
+
+        {/* Research publications */}
+        <div className="mb-20">
+          <h3 className="mb-8 flex items-center gap-3 text-2xl font-bold text-zinc-900 dark:text-white">
+            <BookOpen className="h-6 w-6 text-accent" aria-hidden="true" />
+            Research Publications
+          </h3>
+
+          <div className="grid gap-6">
+            {publications.map((paper, index) => (
+              <Reveal key={paper.title} delay={index * 0.08}>
+                <Card spotlightColor={paper.tone.spotlight} className="p-6 md:p-8">
+                  <article className="flex flex-col gap-5 md:flex-row md:gap-6">
+                    <div className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-xl ${paper.tone.icon}`}>
+                      <paper.icon className="h-6 w-6" aria-hidden="true" />
+                    </div>
+
+                    <div className="min-w-0 flex-1">
+                      <span className={`mb-3 inline-flex rounded-full border px-3 py-1 text-xs font-semibold ${paper.tone.badge}`}>
+                        {paper.venue}
+                      </span>
+                      <h4 className="text-lg font-bold leading-snug text-zinc-900 dark:text-white md:text-xl">{paper.title}</h4>
+                      <p className="mt-1 text-sm text-zinc-500 dark:text-zinc-400">{paper.detail}</p>
+                      <p className="mt-3 text-sm text-zinc-600 dark:text-zinc-400">
+                        {paper.authors.map((author, i) => (
+                          <span key={author}>
+                            {author === SELF ? (
+                              <strong className="font-semibold text-zinc-900 dark:text-white">{author}</strong>
+                            ) : (
+                              author
+                            )}
+                            {i < paper.authors.length - 1 ? ', ' : ''}
+                          </span>
+                        ))}
+                      </p>
+
+                      <p className="mt-4 text-sm leading-relaxed text-zinc-600 dark:text-zinc-400">{paper.summary}</p>
+
+                      <ul className="mt-4 space-y-2">
+                        {paper.highlights.map((point) => (
+                          <li key={point} className="flex gap-2 text-sm leading-relaxed text-zinc-700 dark:text-zinc-300">
+                            <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-accent" aria-hidden="true" />
+                            {point}
+                          </li>
+                        ))}
+                      </ul>
+
+                      <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-zinc-200 pt-4 dark:border-zinc-800">
+                        <ul className="flex flex-wrap gap-2" aria-label="Topics">
+                          {paper.tags.map((tag) => (
+                            <li
+                              key={tag}
+                              className="rounded-full border border-zinc-200 bg-zinc-50 px-2.5 py-0.5 text-xs font-medium text-zinc-600 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-400"
+                            >
+                              {tag}
+                            </li>
+                          ))}
+                        </ul>
+                        <a
+                          href={paper.link.href}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center gap-1.5 text-sm font-semibold text-accent transition hover:underline"
+                        >
+                          {paper.link.label}
+                          <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+                          <span className="sr-only">(opens in a new tab)</span>
+                        </a>
+                      </div>
+                    </div>
+                  </article>
                 </Card>
               </Reveal>
             ))}
