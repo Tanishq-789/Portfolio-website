@@ -10,6 +10,7 @@ import ProjectsSection from './components/ProjectsSection';
 import TechStackSection from './components/TechStackSection';
 import AchievementsSection from './components/AchievementsSection';
 import ContactSection from './components/ContactSection';
+import ChatWidget from './components/chatbot/ChatWidget';
 
 
 // Heavy WebGL effect: load separately, skip it when the user prefers reduced motion.
@@ -54,6 +55,7 @@ function App() {
           </div>
         </footer>
       </div>
+      <ChatWidget />
       </MotionConfig>
     </ThemeProvider>
   );
