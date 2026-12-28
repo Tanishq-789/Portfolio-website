@@ -45,7 +45,7 @@ const interests: Interest[] = [
     idea: 'Turning raw data into datasets people can trust.',
     evidence: 'Airflow and dbt pipelines on Google Cloud at CertifyOS, with LLM-assisted data validation.',
     links: [{ label: 'Experience', href: '#experience' }],
-    tools: ['Python', 'SQL', 'MySQL'],
+    tools: ['Python', 'SQL', 'GCP', 'Airflow'],
     wide: true,
   },
   {
@@ -80,7 +80,7 @@ const interests: Interest[] = [
     evidence:
       '1000+ problems and a 1868 rating, top 3% in LeetCode Weekly Contest 455, and top 50 in the MotoGP Kaggle datathon.',
     links: [{ label: 'Achievements', href: '#achievements' }],
-    tools: [],
+    tools: ['C++'],
   },
 ];
 
